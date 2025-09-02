@@ -1,0 +1,55 @@
+import network
+import time
+from umqtt.simple import MQTTClient
+from machine import Pin, I2C
+import ssd1306
+
+# --- WiFi ---
+SSID = "LookX"
+PASSWORD = "12345678"
+
+# --- MQTT ---
+MQTT_SERVER = "broker.hivemq.com"
+MQTT_TOPIC = b"LookX"
+
+# --- Buzzer ---
+buzzer = Pin(15, Pin.OUT)
+
+# --- OLED ---
+i2c = I2C(0, scl=Pin(22), sda=Pin(21))
+oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+
+def connect_wifi():
+    wlan = network.WLAN(network.STA_IF)
+    wlan.active(True)
+    wlan.connect(SSID, PASSWORD)
+    while not wlan.isconnected():
+        time.sleep(0.5)
+    print("WiFi connected:", wlan.ifconfig())
+
+def sub_cb(topic, msg):
+    print("Received:", msg.decode())
+    
+    oled.fill(0)
+    oled.text("MQTT Message:", 0, 0)
+    oled.text(msg.decode(), 0, 20)
+    oled.show()
+
+    # beep
+    buzzer.value(1)
+    time.sleep(0.2)
+    buzzer.value(0)
+
+def main():
+    connect_wifi()
+    client = MQTTClient("clientId-7UZbOq5Qqa", MQTT_SERVER)
+    client.set_callback(sub_cb)
+    client.connect()
+    client.subscribe(MQTT_TOPIC)
+    print("Subscribed to", MQTT_TOPIC)
+
+    while True:
+        client.wait_msg()  # รอ message
+        time.sleep(0.1)
+
+main()
