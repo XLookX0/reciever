@@ -28,14 +28,45 @@ def connect_wifi():
     print("WiFi connected:", wlan.ifconfig())
 
 def sub_cb(topic, msg):
-    print("Received:", msg.decode())
-    
-    oled.fill(0)
-    oled.text("MQTT Message:", 0, 0)
-    oled.text(msg.decode(), 0, 20)
-    oled.show()
+    drink = msg.decode().strip()
+    print("Received:", drink)
 
-    # beep
+    # Clear screen
+    oled.fill(0)
+
+    if drink.lower() == "coke":
+        # Slide text from left to right
+        for x in range(-50, 40, 5):
+            oled.fill(0)
+            oled.text("COKE", x, 20)
+            oled.show()
+            time.sleep(0.05)
+
+    elif drink.lower() == "sprite":
+        # Bounce text up and down
+        for y in [0, 10, 20, 10, 0, 10, 20]:
+            oled.fill(0)
+            oled.text("SPRITE", 20, y)
+            oled.show()
+            time.sleep(0.1)
+
+    elif drink.lower() == "fanta":
+        # Flash with border
+        for i in range(6):
+            oled.fill(0)
+            if i % 2 == 0:
+                oled.rect(0, 0, 128, 64, 1)  # border
+            oled.text("FANTA", 25, 25)
+            oled.show()
+            time.sleep(0.2)
+
+    else:
+        # Default display
+        oled.text("MQTT Message:", 0, 0)
+        oled.text(drink, 0, 20)
+        oled.show()
+
+    # beep after animation
     buzzer.value(1)
     time.sleep(0.2)
     buzzer.value(0)
